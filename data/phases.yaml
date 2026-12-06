@@ -15,7 +15,9 @@ phases:
     note: >-
       slurm/01_stage_dbs.sbatch, Slurm job 574131 on Tillicum, started 2026-12-06. PDB, AFDB50,
       BFVD and CATH50 onto /gpfs/scrubbed, plus the 594 AFDB CIFs for the exact CAIM 594
-      matches. ProstT5 weights and PDB are staged; AFDB50 (114 GiB) is downloading. Containers
+      matches. ProstT5 weights and PDB are staged; AFDB50 is downloading (114 GiB plus a 346 GiB
+      cluster-search file). Backup job 574199 (4 h limit) runs after 574131 ends and skips
+      whatever is already staged, in case 574131 hits its 2 h limit. Containers
       (ColabFold, Foldseek GPU, ESMFold, Merizo) are built on /gpfs/scrubbed. A first attempt
       (574077) failed in seconds because the Foldseek image has no `foldseek` on PATH; the
       scripts now call its entrypoint via FOLDSEEK_BIN.
@@ -23,19 +25,19 @@ phases:
     title: ProstT5 3Di search and ESMFold
     status: not_started
     note: >-
-      slurm/02_prostt5_esmfold.sbatch on one H200, queued as job 574132 behind phase 1. Sequence-to-3Di search against PDB, then
+      slurm/02_prostt5_esmfold.sbatch on one H200, queued as job 574200 behind phase 1. Sequence-to-3Di search against PDB, then
       ESMFold over the 2,956 unmatched ORFs with a pLDDT 75 triage that feeds phase 3.
   - id: "3"
     title: LocalColabFold AF2 on priority ORFs
     status: not_started
     note: >-
-      slurm/03_colabfold_priority.sbatch, queued as job 574133 (12 h limit) behind phase 2. The 678 priority ORFs plus every low-pLDDT ESMFold
+      slurm/03_colabfold_priority.sbatch, queued as job 574201 (12 h limit) behind phase 2. The 678 priority ORFs plus every low-pLDDT ESMFold
       model; set FOLD_ALL_UNMATCHED=1 for uniform AF2 across all 2,988 unmatched ORFs.
   - id: "4"
     title: Merizo domains and Foldseek
     status: not_started
     note: >-
-      slurm/04_domains_and_foldseek.sbatch, queued as job 574134 behind phase 3, and runs the
+      slurm/04_domains_and_foldseek.sbatch, queued as job 574202 behind phase 3, and runs the
       phase 5 ranking at its end. Multi-domain proteins segmented with Merizo, then
       GPU Foldseek over full-length and domain structures against all four databases.
   - id: "5"
