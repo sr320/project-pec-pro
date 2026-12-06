@@ -1,0 +1,14 @@
+# Large downloaded datasets, structures, and Slurm logs
+data/*.zip
+data/*.faa
+data/*.faa.gz
+data/*.gff
+results/
+logs/
+containers/*.sif
+__pycache__/
+*.pyc
+.DS_Store
+
+# Dashboard data is rebuilt on every Pages build, not committed
+site/data.json

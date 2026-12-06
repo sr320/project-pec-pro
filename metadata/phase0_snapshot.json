@@ -1,0 +1,352 @@
+{
+ "summary": {
+  "fhcf3_accession": "GCF_049194845.1",
+  "reference_proteome": "UP000269041",
+  "total_fhcf3_orfs": 3582,
+  "total_caim594_orfs": 3823,
+  "exact_100pct_caim594_afdb_matches": 594,
+  "non_exact_orfs_needing_mmseqs_or_folding": 2988,
+  "unmatched_le1200_for_esmfold": 2956,
+  "hypothetical_total": 506,
+  "hypothetical_not_exact_caim594": 441,
+  "giant_orfs_gt1200_aa": 33,
+  "max_orf_length_aa": 3908,
+  "t6ss_core_genes": 39,
+  "t6ss_neighborhood_orfs": 159,
+  "t6ss_neighborhood_hypothetical": 25,
+  "toxin_keyword_orfs": 89,
+  "priority_colabfold_set": 678
+ },
+ "length_hist": [
+  {
+   "label": "0\u2013100",
+   "lo": 0,
+   "hi": 100,
+   "total": 320,
+   "to_fold": 204
+  },
+  {
+   "label": "100\u2013200",
+   "lo": 100,
+   "hi": 200,
+   "total": 868,
+   "to_fold": 644
+  },
+  {
+   "label": "200\u2013300",
+   "lo": 200,
+   "hi": 300,
+   "total": 805,
+   "to_fold": 674
+  },
+  {
+   "label": "300\u2013500",
+   "lo": 300,
+   "hi": 500,
+   "total": 1058,
+   "to_fold": 954
+  },
+  {
+   "label": "500\u2013800",
+   "lo": 500,
+   "hi": 800,
+   "total": 388,
+   "to_fold": 370
+  },
+  {
+   "label": "800\u20131.2k",
+   "lo": 800,
+   "hi": 1200,
+   "total": 110,
+   "to_fold": 110
+  },
+  {
+   "label": "1.2k\u20132k",
+   "lo": 1200,
+   "hi": 2000,
+   "total": 25,
+   "to_fold": 24
+  },
+  {
+   "label": "2k+",
+   "lo": 2000,
+   "hi": 10000,
+   "total": 8,
+   "to_fold": 8
+  }
+ ],
+ "contigs": [
+  {
+   "contig": "NZ_JBLZMR010000003.1",
+   "orfs": 1309,
+   "hypothetical": 126,
+   "t6ss": 14,
+   "t6ss_neighborhood": 38,
+   "toxin_keyword": 36,
+   "priority": 186,
+   "max_len": 2090
+  },
+  {
+   "contig": "NZ_JBLZMR010000002.1",
+   "orfs": 1167,
+   "hypothetical": 189,
+   "t6ss": 15,
+   "t6ss_neighborhood": 59,
+   "toxin_keyword": 29,
+   "priority": 253,
+   "max_len": 3908
+  },
+  {
+   "contig": "NZ_JBLZMR010000001.1",
+   "orfs": 857,
+   "hypothetical": 171,
+   "t6ss": 10,
+   "t6ss_neighborhood": 62,
+   "toxin_keyword": 19,
+   "priority": 219,
+   "max_len": 3664
+  },
+  {
+   "contig": "NZ_JBLZMR010000005.1",
+   "orfs": 167,
+   "hypothetical": 18,
+   "t6ss": 0,
+   "t6ss_neighborhood": 0,
+   "toxin_keyword": 5,
+   "priority": 18,
+   "max_len": 1301
+  },
+  {
+   "contig": "NZ_JBLZMR010000004.1",
+   "orfs": 82,
+   "hypothetical": 2,
+   "t6ss": 0,
+   "t6ss_neighborhood": 0,
+   "toxin_keyword": 0,
+   "priority": 2,
+   "max_len": 1225
+  }
+ ],
+ "queue": [
+  {
+   "route": "AFDB download",
+   "label": "Exact match to CAIM 594",
+   "n": 594,
+   "note": "structure pulled straight from AlphaFold DB, no folding"
+  },
+  {
+   "route": "ESMFold",
+   "label": "Divergent, \u2264 1,200 aa",
+   "n": 2956,
+   "note": "one H200 pass, pLDDT triage at 75"
+  },
+  {
+   "route": "AlphaFold2",
+   "label": "Priority set for LocalColabFold",
+   "n": 678,
+   "note": "hypothetical, T6SS-neighborhood, toxin-keyword and low-pLDDT ORFs"
+  },
+  {
+   "route": "AlphaFold2",
+   "label": "Giant ORFs > 1,200 aa",
+   "n": 33,
+   "note": "longest 3,908 aa, fits on one 141 GB H200"
+  }
+ ],
+ "longest_overall": [
+  {
+   "protein_id": "WP_421587225.1",
+   "locus_tag": "ACN3E9_RS09290",
+   "contig": "NZ_JBLZMR010000002.1",
+   "length_aa": 3908,
+   "product": "cadherin domain-containing protein",
+   "hypothetical": false,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421587251.1",
+   "locus_tag": "ACN3E9_RS09480",
+   "contig": "NZ_JBLZMR010000002.1",
+   "length_aa": 3899,
+   "product": "Calx-beta domain-containing protein",
+   "hypothetical": false,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421586463.1",
+   "locus_tag": "ACN3E9_RS03480",
+   "contig": "NZ_JBLZMR010000001.1",
+   "length_aa": 3664,
+   "product": "hypothetical protein",
+   "hypothetical": true,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421586695.1",
+   "locus_tag": "ACN3E9_RS03385",
+   "contig": "NZ_JBLZMR010000001.1",
+   "length_aa": 3002,
+   "product": "non-ribosomal peptide synthetase",
+   "hypothetical": false,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421586079.1",
+   "locus_tag": "ACN3E9_RS00395",
+   "contig": "NZ_JBLZMR010000001.1",
+   "length_aa": 2317,
+   "product": "TcdA/TcdB pore-forming domain-containing protein",
+   "hypothetical": false,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": true,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421586908.1",
+   "locus_tag": "ACN3E9_RS06765",
+   "contig": "NZ_JBLZMR010000002.1",
+   "length_aa": 2161,
+   "product": "beta strand repeat-containing protein",
+   "hypothetical": false,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421587712.1",
+   "locus_tag": "ACN3E9_RS12230",
+   "contig": "NZ_JBLZMR010000003.1",
+   "length_aa": 2090,
+   "product": "M91 family zinc metallopeptidase",
+   "hypothetical": false,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421586953.1",
+   "locus_tag": "ACN3E9_RS07120",
+   "contig": "NZ_JBLZMR010000002.1",
+   "length_aa": 2070,
+   "product": "FimV/HubP family polar landmark protein",
+   "hypothetical": false,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  }
+ ],
+ "longest_hypothetical": [
+  {
+   "protein_id": "WP_421586463.1",
+   "locus_tag": "ACN3E9_RS03480",
+   "contig": "NZ_JBLZMR010000001.1",
+   "length_aa": 3664,
+   "product": "hypothetical protein",
+   "hypothetical": true,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421587704.1",
+   "locus_tag": "ACN3E9_RS12185",
+   "contig": "NZ_JBLZMR010000003.1",
+   "length_aa": 1792,
+   "product": "hypothetical protein",
+   "hypothetical": true,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421586074.1",
+   "locus_tag": "ACN3E9_RS00365",
+   "contig": "NZ_JBLZMR010000001.1",
+   "length_aa": 1616,
+   "product": "hypothetical protein",
+   "hypothetical": true,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421588006.1",
+   "locus_tag": "ACN3E9_RS14520",
+   "contig": "NZ_JBLZMR010000003.1",
+   "length_aa": 1406,
+   "product": "DUF637 domain-containing protein",
+   "hypothetical": true,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421586616.1",
+   "locus_tag": "ACN3E9_RS04675",
+   "contig": "NZ_JBLZMR010000001.1",
+   "length_aa": 1362,
+   "product": "hypothetical protein",
+   "hypothetical": true,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421586471.1",
+   "locus_tag": "ACN3E9_RS03540",
+   "contig": "NZ_JBLZMR010000001.1",
+   "length_aa": 1317,
+   "product": "hypothetical protein",
+   "hypothetical": true,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421588678.1",
+   "locus_tag": "ACN3E9_RS19765",
+   "contig": "NZ_JBLZMR010000005.1",
+   "length_aa": 1301,
+   "product": "DUF8038 domain-containing protein",
+   "hypothetical": true,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  },
+  {
+   "protein_id": "WP_421586209.1",
+   "locus_tag": "ACN3E9_RS01365",
+   "contig": "NZ_JBLZMR010000001.1",
+   "length_aa": 1202,
+   "product": "hypothetical protein",
+   "hypothetical": true,
+   "t6ss_neighborhood": false,
+   "toxin_keyword": false,
+   "priority": true,
+   "matched": false
+  }
+ ]
+}

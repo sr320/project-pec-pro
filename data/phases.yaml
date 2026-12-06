@@ -1,0 +1,46 @@
+# Where each phase of the pipeline stands, shown on the dashboard.
+# status: done | in_progress | not_started. Edit `note` and `status` as work moves.
+phases:
+  - id: "0"
+    title: Fetch and triage
+    status: done
+    note: >-
+      scripts/00_fetch_and_triage.py run locally. 3,582 FHCF-3 RefSeq proteins split into
+      594 exact matches to non-SSWD CAIM 594 (structures pulled from AFDB), 2,956 unmatched
+      ORFs up to 1,200 aa for ESMFold, 33 giant ORFs, and a 678-ORF priority set for AF2.
+  - id: "1"
+    title: Stage Foldseek databases
+    status: not_started
+    note: >-
+      slurm/01_stage_dbs.sbatch. PDB, AFDB50, BFVD and CATH50 onto /gpfs/scrubbed, plus the
+      594 AFDB CIFs for the exact CAIM 594 matches.
+  - id: "2"
+    title: ProstT5 3Di search and ESMFold
+    status: not_started
+    note: >-
+      slurm/02_prostt5_esmfold.sbatch on one H200. Sequence-to-3Di search against PDB, then
+      ESMFold over the 2,956 unmatched ORFs with a pLDDT 75 triage that feeds phase 3.
+  - id: "3"
+    title: LocalColabFold AF2 on priority ORFs
+    status: not_started
+    note: >-
+      slurm/03_colabfold_priority.sbatch. The 678 priority ORFs plus every low-pLDDT ESMFold
+      model; set FOLD_ALL_UNMATCHED=1 for uniform AF2 across all 2,988 unmatched ORFs.
+  - id: "4"
+    title: Merizo domains and Foldseek
+    status: not_started
+    note: >-
+      slurm/04_domains_and_foldseek.sbatch. Multi-domain proteins segmented with Merizo, then
+      GPU Foldseek over full-length and domain structures against all four databases.
+  - id: "5"
+    title: Virulence ranking
+    status: not_started
+    note: >-
+      scripts/05_rank_virulence_candidates.py. Hits classified into pore-forming toxins,
+      MARTX/RTX modules, lipases, proteases and T6SS effectors, and ranked, with the
+      hypothetical/DUF hits pulled out separately as the dark-matter set.
+open_decisions:
+  - Whether to run uniform AF2 over all 2,988 unmatched ORFs or keep the tiered ESMFold-then-AF2 route, given the 100 free GPU-hours on srlab.
+  - How the 33 giant ORFs (up to 3,908 aa), including the 3,664 aa hypothetical WP_421586463.1, are folded - whole on one H200 or split first.
+  - Which Foldseek score (alntmscore, prob, lddt) sets the cutoff for calling a remote fold hit real.
+  - Whether to add a second non-SSWD V. pectenicida genome to the comparison, so accessory calls do not rest on CAIM 594 alone.
