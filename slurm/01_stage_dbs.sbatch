@@ -43,7 +43,15 @@ fi
 echo "[4/5] Downloading Foldseek BFVD (viral/prophage) & CATH50 databases..."
 if [[ ! -f "${FOLDSEEK_DB_DIR}/bfvd" ]]; then
   apptainer exec --bind "${SCRATCH_DIR}:${SCRATCH_DIR}" "${FS_SIF}" \
-    "${FOLDSEEK_BIN}" databases BFVD "${FOLDSEEK_DB_DIR}/bfvd" "${TMP_WORK_DIR}/bfvd" --threads 8
+    "${FOLDSEEK_BIN}" databases BFVD "${FOLDSEEK_DB_DIR}/bfvd" "${TMP_WORK_DIR}/bfvd" --threads 8 || true
+  # The current bfvd.tar.gz unpacks into bfvd_foldseekdb/, which this foldseek's
+  # download script does not expect (it dies on a missing bfvd_mapping). Move the
+  # complete database into place ourselves.
+  BFVD_SRC="${TMP_WORK_DIR}/bfvd/latest/bfvd_foldseekdb"
+  if [[ ! -f "${FOLDSEEK_DB_DIR}/bfvd" && -f "${BFVD_SRC}/bfvd.dbtype" ]]; then
+    mv "${BFVD_SRC}"/bfvd* "${FOLDSEEK_DB_DIR}/"
+  fi
+  [[ -f "${FOLDSEEK_DB_DIR}/bfvd.dbtype" ]] || { echo "BFVD database missing" >&2; exit 1; }
 fi
 if [[ ! -f "${FOLDSEEK_DB_DIR}/cath50" ]]; then
   apptainer exec --bind "${SCRATCH_DIR}:${SCRATCH_DIR}" "${FS_SIF}" \
