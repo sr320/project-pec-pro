@@ -5,32 +5,38 @@ phases:
     title: Fetch and triage
     status: done
     note: >-
-      scripts/00_fetch_and_triage.py run locally. 3,582 FHCF-3 RefSeq proteins split into
+      scripts/00_fetch_and_triage.py run locally and again on the Tillicum login node on
+      2026-12-06 (same counts). 3,582 FHCF-3 RefSeq proteins split into
       594 exact matches to non-SSWD CAIM 594 (structures pulled from AFDB), 2,956 unmatched
       ORFs up to 1,200 aa for ESMFold, 33 giant ORFs, and a 678-ORF priority set for AF2.
   - id: "1"
     title: Stage Foldseek databases
-    status: not_started
+    status: in_progress
     note: >-
-      slurm/01_stage_dbs.sbatch. PDB, AFDB50, BFVD and CATH50 onto /gpfs/scrubbed, plus the
-      594 AFDB CIFs for the exact CAIM 594 matches.
+      slurm/01_stage_dbs.sbatch, Slurm job 574131 on Tillicum, started 2026-12-06. PDB, AFDB50,
+      BFVD and CATH50 onto /gpfs/scrubbed, plus the 594 AFDB CIFs for the exact CAIM 594
+      matches. ProstT5 weights and PDB are staged; AFDB50 (114 GiB) is downloading. Containers
+      (ColabFold, Foldseek GPU, ESMFold, Merizo) are built on /gpfs/scrubbed. A first attempt
+      (574077) failed in seconds because the Foldseek image has no `foldseek` on PATH; the
+      scripts now call its entrypoint via FOLDSEEK_BIN.
   - id: "2"
     title: ProstT5 3Di search and ESMFold
     status: not_started
     note: >-
-      slurm/02_prostt5_esmfold.sbatch on one H200. Sequence-to-3Di search against PDB, then
+      slurm/02_prostt5_esmfold.sbatch on one H200, queued as job 574132 behind phase 1. Sequence-to-3Di search against PDB, then
       ESMFold over the 2,956 unmatched ORFs with a pLDDT 75 triage that feeds phase 3.
   - id: "3"
     title: LocalColabFold AF2 on priority ORFs
     status: not_started
     note: >-
-      slurm/03_colabfold_priority.sbatch. The 678 priority ORFs plus every low-pLDDT ESMFold
+      slurm/03_colabfold_priority.sbatch, queued as job 574133 (12 h limit) behind phase 2. The 678 priority ORFs plus every low-pLDDT ESMFold
       model; set FOLD_ALL_UNMATCHED=1 for uniform AF2 across all 2,988 unmatched ORFs.
   - id: "4"
     title: Merizo domains and Foldseek
     status: not_started
     note: >-
-      slurm/04_domains_and_foldseek.sbatch. Multi-domain proteins segmented with Merizo, then
+      slurm/04_domains_and_foldseek.sbatch, queued as job 574134 behind phase 3, and runs the
+      phase 5 ranking at its end. Multi-domain proteins segmented with Merizo, then
       GPU Foldseek over full-length and domain structures against all four databases.
   - id: "5"
     title: Virulence ranking
