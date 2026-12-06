@@ -81,7 +81,7 @@ run_foldseek_suite () {
     apptainer exec --nv \
       --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
       "${CONTAINER_DIR}/foldseek_gpu.sif" \
-      foldseek easy-search \
+      "${FOLDSEEK_BIN}" easy-search \
         "${query_dir}" \
         "${db_path}" \
         "${PROJECT_DIR}/results/phase4_foldseek/${prefix}_vs_${db_name}.tsv" \

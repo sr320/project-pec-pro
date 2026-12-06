@@ -25,20 +25,20 @@ echo "[Phase 1A] ProstT5 3Di conversion + Foldseek GPU search against PDB..."
 apptainer exec --nv \
   --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
   "${CONTAINER_DIR}/foldseek_gpu.sif" \
-  foldseek createdb "${ALL_FAA}" "${TMP_WORK_DIR}/p1/fhcf3_prostt5_db" \
+  "${FOLDSEEK_BIN}" createdb "${ALL_FAA}" "${TMP_WORK_DIR}/p1/fhcf3_prostt5_db" \
     --prostt5-model "${FOLDSEEK_DB_DIR}/prostt5" --gpu 1
 
 apptainer exec --nv \
   --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
   "${CONTAINER_DIR}/foldseek_gpu.sif" \
-  foldseek search "${TMP_WORK_DIR}/p1/fhcf3_prostt5_db" "${FOLDSEEK_DB_DIR}/pdb" \
+  "${FOLDSEEK_BIN}" search "${TMP_WORK_DIR}/p1/fhcf3_prostt5_db" "${FOLDSEEK_DB_DIR}/pdb" \
     "${TMP_WORK_DIR}/p1/prostt5_vs_pdb" "${TMP_WORK_DIR}/p1/tmp_pdb" \
     --gpu 1 -s 7.5
 
 apptainer exec \
   --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
   "${CONTAINER_DIR}/foldseek_gpu.sif" \
-  foldseek convertalis "${TMP_WORK_DIR}/p1/fhcf3_prostt5_db" "${FOLDSEEK_DB_DIR}/pdb" \
+  "${FOLDSEEK_BIN}" convertalis "${TMP_WORK_DIR}/p1/fhcf3_prostt5_db" "${FOLDSEEK_DB_DIR}/pdb" \
     "${TMP_WORK_DIR}/p1/prostt5_vs_pdb" \
     "${PROJECT_DIR}/results/phase1_prostt5/prostt5_vs_pdb.tsv" \
     --format-output "query,target,fident,alnlen,evalue,bits,qcov,tcov,qlen,tlen,prob,theader"

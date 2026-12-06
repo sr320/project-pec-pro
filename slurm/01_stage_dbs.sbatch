@@ -25,29 +25,29 @@ FS_SIF="${CONTAINER_DIR}/foldseek_gpu.sif"
 echo "[1/5] Downloading ProstT5 weights..."
 if [[ ! -d "${FOLDSEEK_DB_DIR}/prostt5" ]]; then
   apptainer exec --bind "${SCRATCH_DIR}:${SCRATCH_DIR}" "${FS_SIF}" \
-    foldseek databases ProstT5 "${FOLDSEEK_DB_DIR}/prostt5" "${TMP_WORK_DIR}/prostt5"
+    "${FOLDSEEK_BIN}" databases ProstT5 "${FOLDSEEK_DB_DIR}/prostt5" "${TMP_WORK_DIR}/prostt5"
 fi
 
 echo "[2/5] Downloading Foldseek PDB database..."
 if [[ ! -f "${FOLDSEEK_DB_DIR}/pdb" ]]; then
   apptainer exec --bind "${SCRATCH_DIR}:${SCRATCH_DIR}" "${FS_SIF}" \
-    foldseek databases PDB "${FOLDSEEK_DB_DIR}/pdb" "${TMP_WORK_DIR}/pdb" --threads 8
+    "${FOLDSEEK_BIN}" databases PDB "${FOLDSEEK_DB_DIR}/pdb" "${TMP_WORK_DIR}/pdb" --threads 8
 fi
 
 echo "[3/5] Downloading Foldseek AFDB50 database..."
 if [[ ! -f "${FOLDSEEK_DB_DIR}/afdb50" ]]; then
   apptainer exec --bind "${SCRATCH_DIR}:${SCRATCH_DIR}" "${FS_SIF}" \
-    foldseek databases Alphafold/UniProt50 "${FOLDSEEK_DB_DIR}/afdb50" "${TMP_WORK_DIR}/afdb50" --threads 8
+    "${FOLDSEEK_BIN}" databases Alphafold/UniProt50 "${FOLDSEEK_DB_DIR}/afdb50" "${TMP_WORK_DIR}/afdb50" --threads 8
 fi
 
 echo "[4/5] Downloading Foldseek BFVD (viral/prophage) & CATH50 databases..."
 if [[ ! -f "${FOLDSEEK_DB_DIR}/bfvd" ]]; then
   apptainer exec --bind "${SCRATCH_DIR}:${SCRATCH_DIR}" "${FS_SIF}" \
-    foldseek databases BFVD "${FOLDSEEK_DB_DIR}/bfvd" "${TMP_WORK_DIR}/bfvd" --threads 8
+    "${FOLDSEEK_BIN}" databases BFVD "${FOLDSEEK_DB_DIR}/bfvd" "${TMP_WORK_DIR}/bfvd" --threads 8
 fi
 if [[ ! -f "${FOLDSEEK_DB_DIR}/cath50" ]]; then
   apptainer exec --bind "${SCRATCH_DIR}:${SCRATCH_DIR}" "${FS_SIF}" \
-    foldseek databases CATH50 "${FOLDSEEK_DB_DIR}/cath50" "${TMP_WORK_DIR}/cath50" --threads 8
+    "${FOLDSEEK_BIN}" databases CATH50 "${FOLDSEEK_DB_DIR}/cath50" "${TMP_WORK_DIR}/cath50" --threads 8
 fi
 
 echo "[5/5] Pulling exact-match AFDB CIFs for FHCF-3 ORFs matching CAIM 594..."
