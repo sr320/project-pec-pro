@@ -72,8 +72,9 @@ run_foldseek_suite () {
   local query_dir="$1"
   local prefix="$2"
   for db_name in pdb afdb50 bfvd cath50; do
-    local db_path="${FOLDSEEK_DB_DIR}/${db_name}"
-    if [[ ! -f "${db_path}" ]]; then
+    # GPU search needs the padded copy built by 01_stage_dbs.sbatch
+    local db_path="${FOLDSEEK_DB_DIR}/${db_name}_pad"
+    if [[ ! -f "${db_path}.dbtype" ]]; then
       echo "[warn] Missing DB ${db_path}, skipping."
       continue
     fi

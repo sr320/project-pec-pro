@@ -50,6 +50,14 @@ if [[ ! -f "${FOLDSEEK_DB_DIR}/cath50" ]]; then
     "${FOLDSEEK_BIN}" databases CATH50 "${FOLDSEEK_DB_DIR}/cath50" "${TMP_WORK_DIR}/cath50" --threads 8
 fi
 
+echo "[4b/5] Building padded copies of the target DBs for GPU search (foldseek --gpu 1)..."
+for db_name in pdb afdb50 bfvd cath50; do
+  if [[ -f "${FOLDSEEK_DB_DIR}/${db_name}" && ! -f "${FOLDSEEK_DB_DIR}/${db_name}_pad.dbtype" ]]; then
+    apptainer exec --bind "${SCRATCH_DIR}:${SCRATCH_DIR}" "${FS_SIF}" \
+      "${FOLDSEEK_BIN}" makepaddedseqdb "${FOLDSEEK_DB_DIR}/${db_name}" "${FOLDSEEK_DB_DIR}/${db_name}_pad" --threads 8
+  fi
+done
+
 echo "[5/5] Pulling exact-match AFDB CIFs for FHCF-3 ORFs matching CAIM 594..."
 AFDB_LIST="${PROJECT_DIR}/results/phase0_triage/afdb_exact_uniprot_ids.txt"
 OUT_AFDB="${PROJECT_DIR}/results/afdb_pulled"
