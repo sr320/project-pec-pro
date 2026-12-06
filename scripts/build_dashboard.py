@@ -10,6 +10,9 @@ Nothing on the page is typed in by hand; it is assembled from:
                                          without the gitignored results/ tree
 * results/ or gannet                     phase 1-5 outputs (ESMFold pLDDT, Foldseek hits,
                                          ranked virulence candidates) as they appear
+* metadata/results_snapshot/             committed copies of the small phase 1-5 tables
+                                         (scripts/sync_to_gannet.py), used when neither
+                                         results/ nor gannet has them
 * NCBI (live)                            whether the FHCF-3 assembly is still public
 
 Run from the repo root:  python3 scripts/build_dashboard.py
@@ -18,6 +21,7 @@ When run where results/phase0_triage exists, it refreshes metadata/phase0_snapsh
 commit that file so the scheduled GitHub Actions build shows the same numbers.
 """
 import csv
+import gzip
 import io
 import json
 import os
@@ -34,6 +38,7 @@ import yaml
 REPO = Path(__file__).resolve().parent.parent
 REPO_URL = "https://github.com/sr320/project-pec-pro"
 SNAPSHOT = REPO / "metadata" / "phase0_snapshot.json"
+RESULTS_SNAPSHOT = REPO / "metadata" / "results_snapshot"
 UA = {"User-Agent": "pec-pro-dashboard"}
 
 # Virulence fold categories, in the order scripts/05_rank_virulence_candidates.py defines them.
@@ -171,8 +176,23 @@ def build_phase0():
     }
 
 
+GANNET_DOWN = []  # set when any gannet read fails, so the page can say so
+
+
+def read_snapshot(rel_path):
+    """Committed copy of a results/ table in metadata/results_snapshot/, plain or gzipped."""
+    snap = RESULTS_SNAPSHOT / Path(rel_path).relative_to("results")
+    if snap.exists():
+        return snap.read_text()
+    gz = snap.with_name(snap.name + ".gz")
+    if gz.exists():
+        return gzip.decompress(gz.read_bytes()).decode("utf-8", "replace")
+    return None
+
+
 def find_output(rel_path, gannet_base):
-    """Text of a pipeline output: local results/ first, then gannet. (text, where)."""
+    """Text of a pipeline output: local results/, then gannet, then the committed snapshot.
+    Returns (text, where); text is '' when it exists nowhere yet."""
     local = REPO / rel_path
     if local.exists():
         return local.read_text(), "local"
@@ -181,17 +201,18 @@ def find_output(rel_path, gannet_base):
         if text:
             return text, "gannet"
         if text is None:
-            return None, "unreachable"
+            GANNET_DOWN.append(rel_path)
+    snap = read_snapshot(rel_path)
+    if snap:
+        return snap, "snapshot"
     return "", "missing"
 
 
 def build_downstream(gannet_base):
     """Phase 1-5 outputs, as far as they exist anywhere."""
-    out = {"esmfold": None, "foldseek": None, "virulence": None, "gannet_reachable": True}
+    out = {"esmfold": None, "foldseek": None, "virulence": None}
 
     text, where = find_output("results/phase1_esmfold/esmfold_plddt.tsv", gannet_base)
-    if text is None:
-        out["gannet_reachable"] = False
     rows = tsv_rows(text)
     if rows:
         plddt = [num(r["mean_plddt"]) for r in rows]
@@ -206,8 +227,6 @@ def build_downstream(gannet_base):
         }
 
     text, where = find_output("results/phase5_virulence/virulence_candidates_ranked.tsv", gannet_base)
-    if text is None:
-        out["gannet_reachable"] = False
     rows = tsv_rows(text)
     if rows:
         cats = Counter()
@@ -249,9 +268,6 @@ def build_downstream(gannet_base):
         for db in ("pdb", "afdb50", "bfvd", "cath50"):
             rel = f"results/phase4_foldseek/{unit}_vs_{db}.tsv"
             text, where = find_output(rel, gannet_base)
-            if text is None:
-                out["gannet_reachable"] = False
-                continue
             rows = tsv_rows(text)
             if rows:
                 searches.append({"unit": unit, "db": db, "hits": len(rows),
@@ -260,6 +276,7 @@ def build_downstream(gannet_base):
         out["foldseek"] = {"searches": searches,
                            "hits": sum(s["hits"] for s in searches),
                            "queries": max(s["queries"] for s in searches)}
+    out["gannet_reachable"] = not GANNET_DOWN
     return out
 
 

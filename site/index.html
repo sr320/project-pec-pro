@@ -284,7 +284,7 @@
     ` · ${esc(data.accession)} on ${esc(data.compute.cluster)} (${esc(data.compute.partition)})`;
   if (!data.gannet_available) {
     $("warn").hidden = false;
-    $("warn").textContent = "Results on gannet could not be read on this build; downstream sections may lag behind the cluster.";
+    $("warn").textContent = "Results on gannet could not be read on this build; downstream sections show the last committed snapshot, if any, and may lag behind the cluster.";
   }
 
   const P0 = data.phase0, S = P0 ? P0.summary : null, t = data.totals;

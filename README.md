@@ -13,8 +13,8 @@ to gannet shows up without a push.
 - `metadata/phase0_snapshot.json` — committed snapshot of the gitignored phase 0 triage, so the
   Actions build shows the same numbers. Refreshed whenever the build script runs where
   `results/phase0_triage/` exists; commit it after a re-triage.
-- Phases 1–5 fill in automatically once their output tables exist in `results/` locally or under
-  `$GANNET_URL` (`config/tillicum.env`). Nothing on the page is typed in by hand.
+- Phases 1–5 fill in automatically once their output tables exist in `results/` locally, under
+  `$GANNET_URL` (`config/tillicum.env`), or in the committed `metadata/results_snapshot/`. Nothing on the page is typed in by hand.
 
 Preview locally:
 ```bash
@@ -44,11 +44,13 @@ project-pec-pro/
 ├── site/index.html                     # GitHub Pages dashboard (reads site/data.json)
 ├── data/phases.yaml                    # Phase status and open decisions, shown on the dashboard
 ├── metadata/phase0_snapshot.json       # Committed triage snapshot for the Pages build
+├── metadata/results_snapshot/          # Committed small phase 1-5 tables (sync_to_gannet.py)
 ├── config/tillicum.env                 # srlab account, partitions, GPFS paths (preset)
 ├── containers/build_containers.sh      # Pulls/builds Apptainer .sif images in /tmp
 ├── scripts/
 │   ├── 00_fetch_and_triage.py          # Phase 0: Fetch FHCF-3 & CAIM 594, triage & split FASTAs
 │   ├── build_dashboard.py              # Builds site/data.json for the dashboard
+│   ├── sync_to_gannet.py               # Mirror results/ to gannet + refresh committed snapshot
 │   ├── run_esmfold_batch.py            # Phase 1B: H200 ESMFold runner with pLDDT triage
 │   └── 05_rank_virulence_candidates.py # Phase 5: Classify & rank toxin/effector Foldseek hits
 ├── slurm/
@@ -80,4 +82,16 @@ project-pec-pro/
    J4=$(sbatch --parsable --account="${HYAK_ACCOUNT}" --dependency=afterok:${J3} slurm/04_domains_and_foldseek.sbatch)
    ```
    *(Optional: pass `--export=ALL,FOLD_ALL_UNMATCHED=1` to `03_colabfold_priority.sbatch` for uniform AlphaFold2 across all 2,988 unmatched ORFs.)*
-5. **Inspect results** in `results/phase5_virulence/virulence_candidates_ranked.tsv` and `results/phase5_virulence/hypothetical_dark_matter_hits.tsv`, and monitor spend with `hyakusage`.
+5. **Send results to gannet after each phase** (login node; gannet is the archive, and Tillicum's
+   `/gpfs/projects` is 100 GB for the whole lab while `/gpfs/scrubbed` is purged after 60 days):
+   ```bash
+   python3 scripts/sync_to_gannet.py --dry-run   # preview
+   python3 scripts/sync_to_gannet.py
+   git add metadata/ && git commit -m "Update results snapshot" && git push
+   ```
+   This writes `results/MANIFEST.tsv` (md5 of every file), rsyncs `results/` to
+   `$GANNET_RSYNC/results/` and checks that nothing is left to send. Then it copies the small
+   summary tables (ESMFold pLDDT, Merizo domains, ProstT5 hits, phase 5 rankings) into
+   `metadata/results_snapshot/`, gzipping any table over 10 MB. Structures, ColabFold output and
+   Foldseek hit tables stay on gannet only. Nothing is deleted on either side.
+6. **Inspect results** in `results/phase5_virulence/virulence_candidates_ranked.tsv` and `results/phase5_virulence/hypothetical_dark_matter_hits.tsv`, and monitor spend with `hyakusage`.
