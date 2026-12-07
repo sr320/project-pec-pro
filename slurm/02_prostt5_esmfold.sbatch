@@ -19,7 +19,11 @@ source config/tillicum.env
 mkdir -p logs "${PROJECT_DIR}/results/phase1_prostt5" "${PROJECT_DIR}/results/phase1_esmfold/pdbs" "${TMP_WORK_DIR}/p1"
 
 ALL_FAA="${PROJECT_DIR}/data/${FHCF3_ACCESSION}_protein.faa"
-ESM_FAA="${PROJECT_DIR}/results/phase0_triage/unmatched_esmfold_le1200.faa"
+# ESMFold also folds the 594 ORFs identical to CAIM 594: their AFDB models could not be
+# fetched (alphafold.ebi.ac.uk refuses scripted downloads; the Google bucket needs a login).
+ESM_FAA="${TMP_WORK_DIR}/p1/esmfold_input.faa"
+cat "${PROJECT_DIR}/results/phase0_triage/unmatched_esmfold_le1200.faa" \
+    "${PROJECT_DIR}/results/phase0_triage/afdb_exact_caim594.faa" > "${ESM_FAA}"
 
 echo "[Phase 1A] ProstT5 3Di conversion + Foldseek GPU search against PDB..."
 apptainer exec --nv \
@@ -41,9 +45,9 @@ apptainer exec \
   "${FOLDSEEK_BIN}" convertalis "${TMP_WORK_DIR}/p1/fhcf3_prostt5_db" "${FOLDSEEK_DB_DIR}/pdb_pad" \
     "${TMP_WORK_DIR}/p1/prostt5_vs_pdb" \
     "${PROJECT_DIR}/results/phase1_prostt5/prostt5_vs_pdb.tsv" \
-    --format-output "query,target,fident,alnlen,evalue,bits,qcov,tcov,qlen,tlen,prob,theader"
+    --format-output "query,target,fident,alnlen,evalue,bits,qcov,tcov,qlen,tlen,theader"
 
-echo "[Phase 1B] Running ESMFold on unmatched ORFs <= ${ESMFOLD_MAX_LEN} aa..."
+echo "[Phase 1B] Running ESMFold on unmatched + exact-CAIM594 ORFs <= ${ESMFOLD_MAX_LEN} aa..."
 export HF_HOME="${SCRATCH_DIR}/hf_cache"
 mkdir -p "${HF_HOME}"
 
