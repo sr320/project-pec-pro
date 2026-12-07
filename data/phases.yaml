@@ -31,16 +31,17 @@ phases:
     title: LocalColabFold AF2 on priority ORFs
     status: in_progress
     note: >-
-      slurm/03_colabfold_priority.sbatch, job 575199 started 2026-12-06 20:09: 929 unique ORFs
-      (the 678 priority set plus the 526 low-pLDDT ESMFold models), shortest first, using the
-      public ColabFold MSA server. Expected to need more than one 12 h job; backup 580617 resumes
-      from the finished models. Set FOLD_ALL_UNMATCHED=1 for uniform AF2 across all 2,988
-      unmatched ORFs.
+      slurm/03_colabfold_priority.sbatch on 929 unique ORFs (the 678 priority set plus the 526
+      low-pLDDT ESMFold models), shortest first, using the public ColabFold MSA server. Job
+      575199 folded the first 452 (up to 169 aa) with 3 AF2 models each in 7.6 h; the remaining
+      477, including 33 over 1,200 aa, run with 1 model each (CF_NUM_MODELS=1) to save GPU
+      hours, as job 582852 with backup 582853. Set FOLD_ALL_UNMATCHED=1 for uniform AF2 across
+      all 2,988 unmatched ORFs.
   - id: "4"
     title: Merizo domains and Foldseek
     status: not_started
     note: >-
-      slurm/04_domains_and_foldseek.sbatch, queued as job 580618 behind phase 3, and runs the
+      slurm/04_domains_and_foldseek.sbatch, queued as job 582854 behind phase 3, and runs the
       phase 5 ranking at its end. Multi-domain proteins segmented with Merizo, then
       GPU Foldseek over full-length and domain structures against all four databases.
   - id: "5"
