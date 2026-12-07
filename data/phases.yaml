@@ -16,25 +16,27 @@ phases:
       slurm/01_stage_dbs.sbatch. PDB, AFDB50, BFVD and CATH50 (663 GB) staged on /gpfs/scrubbed
       by job 574199 on 2026-12-06, after 574131 hit its 2 h limit unpacking AFDB50. Job 575046
       adds the padded copies foldseek needs for GPU search. The 594 AFDB CIFs for the exact
-      CAIM 594 matches were not pulled: alphafold.ebi.ac.uk returned 403 to every request, so
-      that source is still open.
+      CAIM 594 matches were not pulled: alphafold.ebi.ac.uk returns 403 to scripted downloads
+      and the Google AlphaFold bucket now needs a signed-in account, so phase 2 folds them.
   - id: "2"
     title: ProstT5 3Di search and ESMFold
-    status: not_started
+    status: in_progress
     note: >-
-      slurm/02_prostt5_esmfold.sbatch on one H200, queued as job 575047 behind phase 1 (the first try, 574200, died because GPU search needs padded databases). Sequence-to-3Di search against PDB, then
-      ESMFold over the 2,956 unmatched ORFs with a pLDDT 75 triage that feeds phase 3.
+      slurm/02_prostt5_esmfold.sbatch on one H200, job 575157. Sequence-to-3Di search against
+      PDB, then ESMFold over the 2,956 unmatched ORFs plus the 594 exact CAIM 594 matches
+      (their AFDB models could not be downloaded), with a pLDDT 75 triage that feeds phase 3.
+      Earlier tries failed on GPU database padding (574200) and on the table step (575047).
   - id: "3"
     title: LocalColabFold AF2 on priority ORFs
     status: not_started
     note: >-
-      slurm/03_colabfold_priority.sbatch, queued as job 575048 (12 h limit) behind phase 2. The 678 priority ORFs plus every low-pLDDT ESMFold
+      slurm/03_colabfold_priority.sbatch, queued as job 575158 (12 h limit) behind phase 2. The 678 priority ORFs plus every low-pLDDT ESMFold
       model; set FOLD_ALL_UNMATCHED=1 for uniform AF2 across all 2,988 unmatched ORFs.
   - id: "4"
     title: Merizo domains and Foldseek
     status: not_started
     note: >-
-      slurm/04_domains_and_foldseek.sbatch, queued as job 575049 behind phase 3, and runs the
+      slurm/04_domains_and_foldseek.sbatch, queued as job 575159 behind phase 3, and runs the
       phase 5 ranking at its end. Multi-domain proteins segmented with Merizo, then
       GPU Foldseek over full-length and domain structures against all four databases.
   - id: "5"
