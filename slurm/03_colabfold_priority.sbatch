@@ -23,6 +23,9 @@ source config/tillicum.env
 mkdir -p logs "${PROJECT_DIR}/results/phase2_colabfold" "${SCRATCH_DIR}/colabfold_cache"
 
 FOLD_ALL_UNMATCHED="${FOLD_ALL_UNMATCHED:-0}"
+# AF2 models per protein (3 = full ranking; 1 is ~3x faster). Pass with --export=ALL,CF_NUM_MODELS=1
+CF_NUM_MODELS="${CF_NUM_MODELS:-3}"
+echo "[Phase 2] ColabFold models per protein: ${CF_NUM_MODELS}"
 INPUT_FAA="${PROJECT_DIR}/results/phase2_colabfold/colabfold_input.faa"
 
 if [[ "${FOLD_ALL_UNMATCHED}" == "1" ]]; then
@@ -71,7 +74,7 @@ apptainer exec --nv \
   "${CONTAINER_DIR}/localcolabfold.sif" \
   colabfold_batch \
     --num-recycle 3 \
-    --num-models 3 \
+    --num-models "${CF_NUM_MODELS}" \
     --model-type alphafold2_ptm \
     --rank plddt \
     --use-gpu-relax \
