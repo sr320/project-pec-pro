@@ -25,27 +25,33 @@ ESM_FAA="${TMP_WORK_DIR}/p1/esmfold_input.faa"
 cat "${PROJECT_DIR}/results/phase0_triage/unmatched_esmfold_le1200.faa" \
     "${PROJECT_DIR}/results/phase0_triage/afdb_exact_caim594.faa" > "${ESM_FAA}"
 
-echo "[Phase 1A] ProstT5 3Di conversion + Foldseek GPU search against PDB..."
-apptainer exec --nv \
-  --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
-  "${CONTAINER_DIR}/foldseek_gpu.sif" \
-  "${FOLDSEEK_BIN}" createdb "${ALL_FAA}" "${TMP_WORK_DIR}/p1/fhcf3_prostt5_db" \
-    --prostt5-model "${FOLDSEEK_DB_DIR}/prostt5" --gpu 1
+PROSTT5_TSV="${PROJECT_DIR}/results/phase1_prostt5/prostt5_vs_pdb.tsv"
+# Skip 1A when a rerun (e.g. after a time-limit kill) finds its table already written
+if [[ ! -s "${PROSTT5_TSV}" ]]; then
+  echo "[Phase 1A] ProstT5 3Di conversion + Foldseek GPU search against PDB..."
+  apptainer exec --nv \
+    --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
+    "${CONTAINER_DIR}/foldseek_gpu.sif" \
+    "${FOLDSEEK_BIN}" createdb "${ALL_FAA}" "${TMP_WORK_DIR}/p1/fhcf3_prostt5_db" \
+      --prostt5-model "${FOLDSEEK_DB_DIR}/prostt5" --gpu 1
 
-apptainer exec --nv \
-  --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
-  "${CONTAINER_DIR}/foldseek_gpu.sif" \
-  "${FOLDSEEK_BIN}" search "${TMP_WORK_DIR}/p1/fhcf3_prostt5_db" "${FOLDSEEK_DB_DIR}/pdb_pad" \
-    "${TMP_WORK_DIR}/p1/prostt5_vs_pdb" "${TMP_WORK_DIR}/p1/tmp_pdb" \
-    --gpu 1 -s 7.5
+  apptainer exec --nv \
+    --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
+    "${CONTAINER_DIR}/foldseek_gpu.sif" \
+    "${FOLDSEEK_BIN}" search "${TMP_WORK_DIR}/p1/fhcf3_prostt5_db" "${FOLDSEEK_DB_DIR}/pdb_pad" \
+      "${TMP_WORK_DIR}/p1/prostt5_vs_pdb" "${TMP_WORK_DIR}/p1/tmp_pdb" \
+      --gpu 1 -s 7.5
 
-apptainer exec \
-  --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
-  "${CONTAINER_DIR}/foldseek_gpu.sif" \
-  "${FOLDSEEK_BIN}" convertalis "${TMP_WORK_DIR}/p1/fhcf3_prostt5_db" "${FOLDSEEK_DB_DIR}/pdb_pad" \
-    "${TMP_WORK_DIR}/p1/prostt5_vs_pdb" \
-    "${PROJECT_DIR}/results/phase1_prostt5/prostt5_vs_pdb.tsv" \
-    --format-output "query,target,fident,alnlen,evalue,bits,qcov,tcov,qlen,tlen,theader"
+  apptainer exec \
+    --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
+    "${CONTAINER_DIR}/foldseek_gpu.sif" \
+    "${FOLDSEEK_BIN}" convertalis "${TMP_WORK_DIR}/p1/fhcf3_prostt5_db" "${FOLDSEEK_DB_DIR}/pdb_pad" \
+      "${TMP_WORK_DIR}/p1/prostt5_vs_pdb" \
+      "${PROJECT_DIR}/results/phase1_prostt5/prostt5_vs_pdb.tsv" \
+      --format-output "query,target,fident,alnlen,evalue,bits,qcov,tcov,qlen,tlen,theader"
+else
+  echo "[Phase 1A] ${PROSTT5_TSV} exists, skipping."
+fi
 
 echo "[Phase 1B] Running ESMFold on unmatched + exact-CAIM594 ORFs <= ${ESMFOLD_MAX_LEN} aa..."
 export HF_HOME="${SCRATCH_DIR}/hf_cache"
