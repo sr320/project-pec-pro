@@ -22,7 +22,7 @@ phases:
     title: ProstT5 3Di search and ESMFold
     status: in_progress
     note: >-
-      slurm/02_prostt5_esmfold.sbatch on one H200, job 575157. Sequence-to-3Di search against
+      slurm/02_prostt5_esmfold.sbatch on one H200, job 575157 (backup 575198 resumes it if the 3 h limit hits). Sequence-to-3Di search against
       PDB, then ESMFold over the 2,956 unmatched ORFs plus the 594 exact CAIM 594 matches
       (their AFDB models could not be downloaded), with a pLDDT 75 triage that feeds phase 3.
       Earlier tries failed on GPU database padding (574200) and on the table step (575047).
@@ -30,13 +30,13 @@ phases:
     title: LocalColabFold AF2 on priority ORFs
     status: not_started
     note: >-
-      slurm/03_colabfold_priority.sbatch, queued as job 575158 (12 h limit) behind phase 2. The 678 priority ORFs plus every low-pLDDT ESMFold
+      slurm/03_colabfold_priority.sbatch, queued as job 575199 (12 h limit) behind phase 2. The 678 priority ORFs plus every low-pLDDT ESMFold
       model; set FOLD_ALL_UNMATCHED=1 for uniform AF2 across all 2,988 unmatched ORFs.
   - id: "4"
     title: Merizo domains and Foldseek
     status: not_started
     note: >-
-      slurm/04_domains_and_foldseek.sbatch, queued as job 575159 behind phase 3, and runs the
+      slurm/04_domains_and_foldseek.sbatch, queued as job 575200 behind phase 3, and runs the
       phase 5 ranking at its end. Multi-domain proteins segmented with Merizo, then
       GPU Foldseek over full-length and domain structures against all four databases.
   - id: "5"
