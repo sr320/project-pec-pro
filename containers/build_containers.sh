@@ -56,7 +56,11 @@ From: nvcr.io/nvidia/pytorch:24.07-py3
 %post
     apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
     git clone --depth 1 https://github.com/psipred/merizo.git /opt/merizo
-    pip install --no-cache-dir biopython einops natsort
+    pip install --no-cache-dir biopython einops natsort matplotlib
+    # Merizo imports rotary_embedding_torch (in its requirements.txt); --no-deps keeps the
+    # base image's CUDA PyTorch instead of letting pip pull another torch
+    pip install --no-cache-dir --no-deps rotary_embedding_torch
+    python3 -c "import rotary_embedding_torch, einops, natsort, matplotlib"
 EOF
   apptainer build --fakeroot "${APPTAINER_TMPDIR}/merizo.sif" "${APPTAINER_TMPDIR}/merizo.def"
   mv "${APPTAINER_TMPDIR}/merizo.sif" "${CONTAINER_DIR}/merizo.sif"

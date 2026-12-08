@@ -49,6 +49,10 @@ fi
 echo "[Phase 3A] Total unified structures: $(ls -1 "${UNIFIED}" | wc -l)"
 
 echo "[Phase 3B] Segmenting structural domains with Merizo on H200..."
+# Merizo has no -o option and --output_headers repeats the header per input, so write
+# the header once and append Merizo's stdout.
+printf "input\tnres\tnres_dom\tnres_ndr\tndom\tpIoU\truntime\tresult\n" \
+  > "${PROJECT_DIR}/results/phase3_domains/merizo_domains.tsv"
 apptainer exec --nv \
   --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
   "${CONTAINER_DIR}/merizo.sif" \
@@ -56,13 +60,19 @@ apptainer exec --nv \
     -d cuda:0 \
     -i "${UNIFIED}"/*.pdb \
     --save_domains \
-    --save_pdb \
-    --output_headers \
-    -o "${PROJECT_DIR}/results/phase3_domains/merizo_domains.tsv"
+    >> "${PROJECT_DIR}/results/phase3_domains/merizo_domains.tsv"
 
-# Move generated domain PDBs into phase3_domains/pdbs/
-mkdir -p "${PROJECT_DIR}/results/phase3_domains/pdbs"
-find "${UNIFIED}" -maxdepth 1 -name "*_dom_*.pdb" -exec mv {} "${PROJECT_DIR}/results/phase3_domains/pdbs/" \; || true
+# Merizo writes <id>_merizo_v2_NN.dom_pdb (one per domain), <id>_merizo_v2.pdb2 (full model
+# with domain ids) and <id>_merizo_v2.domains next to its inputs. Move all of it out of
+# ${UNIFIED} so the full-length Foldseek search below sees only the original models.
+D3="${PROJECT_DIR}/results/phase3_domains"
+mkdir -p "${D3}/pdbs" "${D3}/merizo_files"
+for f in "${UNIFIED}"/*_merizo_v2_*.dom_pdb; do
+  [[ -e "${f}" ]] || continue
+  b=$(basename "${f}" .dom_pdb)
+  mv "${f}" "${D3}/pdbs/${b/_merizo_v2_/_dom_}.pdb"
+done
+find "${UNIFIED}" -maxdepth 1 -name "*_merizo_v2*" -exec mv -t "${D3}/merizo_files/" {} +
 echo "[Phase 3B] Total domain PDBs: $(ls -1 "${PROJECT_DIR}/results/phase3_domains/pdbs" | wc -l)"
 
 echo "[Phase 4] Running GPU-accelerated Foldseek searches..."
