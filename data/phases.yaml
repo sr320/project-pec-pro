@@ -40,20 +40,21 @@ phases:
       out of this run, so phases 3-5 cover 3,578 of the 3,582 ORFs.
   - id: "4"
     title: Merizo domains and Foldseek
-    status: in_progress
+    status: done
     note: >-
-      slurm/04_domains_and_foldseek.sbatch, job 591621 started 2026-12-08 02:31 (backup 591723
-      resumes it). 3,578 structures; Merizo split them into 7,520 domains, then GPU Foldseek
-      searches full-length and domain structures against PDB, AFDB50, BFVD and CATH50, and
-      the job ends with the phase 5 ranking. Earlier tries failed on the Merizo container and
-      its arguments (582854, 591614).
+      slurm/04_domains_and_foldseek.sbatch, job 591621 (2026-12-08 02:31-04:15). Merizo split
+      the 3,578 structures into 7,520 domains; GPU Foldseek searched full-length and domain
+      structures against PDB, AFDB50, BFVD and CATH50 (AFDB50 took 37 min for full-length).
+      Earlier tries failed on the Merizo container and its arguments (582854, 591614).
   - id: "5"
     title: Virulence ranking
-    status: not_started
+    status: done
     note: >-
-      scripts/05_rank_virulence_candidates.py. Hits classified into pore-forming toxins,
-      MARTX/RTX modules, lipases, proteases and T6SS effectors, and ranked, with the
-      hypothetical/DUF hits pulled out separately as the dark-matter set.
+      scripts/05_rank_virulence_candidates.py, run at the end of job 591621. 10,219 ranked
+      hits across 1,152 proteins (5,621 remote fold hits without a virulence category), and
+      3,863 hits on hypothetical/DUF proteins in the dark-matter table. 633 proteins absent
+      from CAIM 594 carry a hit in a virulence category, 52 of them hypothetical. Categories
+      come from keywords in the target headers, so each top hit still needs a manual look.
 open_decisions:
   - Whether to run uniform AF2 over all 2,988 unmatched ORFs or keep the tiered ESMFold-then-AF2 route, given the 100 free GPU-hours on srlab.
   - Whether to fold the four ORFs left without a structure (1,307 to 3,908 aa, including the 3,664 aa hypothetical WP_421586463.1) by splitting them first; the other 29 giant ORFs were folded whole with ColabFold.
