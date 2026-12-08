@@ -48,31 +48,36 @@ if [[ -d "${CF_OUT}" ]]; then
 fi
 echo "[Phase 3A] Total unified structures: $(ls -1 "${UNIFIED}" | wc -l)"
 
-echo "[Phase 3B] Segmenting structural domains with Merizo on H200..."
-# Merizo has no -o option and --output_headers repeats the header per input, so write
-# the header once and append Merizo's stdout.
-printf "input\tnres\tnres_dom\tnres_ndr\tndom\tpIoU\truntime\tresult\n" \
-  > "${PROJECT_DIR}/results/phase3_domains/merizo_domains.tsv"
-apptainer exec --nv \
-  --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
-  "${CONTAINER_DIR}/merizo.sif" \
-  python3 /opt/merizo/predict.py \
-    -d cuda \
-    -i "${UNIFIED}"/*.pdb \
-    --save_domains \
-    >> "${PROJECT_DIR}/results/phase3_domains/merizo_domains.tsv"
-
-# Merizo writes <id>_merizo_v2_NN.dom_pdb (one per domain), <id>_merizo_v2.pdb2 (full model
-# with domain ids) and <id>_merizo_v2.domains next to its inputs. Move all of it out of
-# ${UNIFIED} so the full-length Foldseek search below sees only the original models.
 D3="${PROJECT_DIR}/results/phase3_domains"
-mkdir -p "${D3}/pdbs" "${D3}/merizo_files"
-for f in "${UNIFIED}"/*_merizo_v2_*.dom_pdb; do
-  [[ -e "${f}" ]] || continue
-  b=$(basename "${f}" .dom_pdb)
-  mv "${f}" "${D3}/pdbs/${b/_merizo_v2_/_dom_}.pdb"
-done
-find "${UNIFIED}" -maxdepth 1 -name "*_merizo_v2*" -exec mv -t "${D3}/merizo_files/" {} +
+# A rerun (e.g. after a time-limit kill) keeps the domains already made
+if [[ -d "${D3}/pdbs" && $(ls -1 "${D3}/pdbs" 2>/dev/null | wc -l) -gt 0 ]]; then
+  echo "[Phase 3B] Domains already in ${D3}/pdbs, skipping Merizo."
+else
+  echo "[Phase 3B] Segmenting structural domains with Merizo on H200..."
+  # Merizo has no -o option and --output_headers repeats the header per input, so write
+  # the header once and append Merizo's stdout.
+  printf "input\tnres\tnres_dom\tnres_ndr\tndom\tpIoU\truntime\tresult\n" \
+    > "${PROJECT_DIR}/results/phase3_domains/merizo_domains.tsv"
+  apptainer exec --nv \
+    --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
+    "${CONTAINER_DIR}/merizo.sif" \
+    python3 /opt/merizo/predict.py \
+      -d cuda \
+      -i "${UNIFIED}"/*.pdb \
+      --save_domains \
+      >> "${PROJECT_DIR}/results/phase3_domains/merizo_domains.tsv"
+
+  # Merizo writes <id>_merizo_v2_NN.dom_pdb (one per domain), <id>_merizo_v2.pdb2 (full model
+  # with domain ids) and <id>_merizo_v2.domains next to its inputs. Move all of it out of
+  # ${UNIFIED} so the full-length Foldseek search below sees only the original models.
+  mkdir -p "${D3}/pdbs" "${D3}/merizo_files"
+  for f in "${UNIFIED}"/*_merizo_v2_*.dom_pdb; do
+    [[ -e "${f}" ]] || continue
+    b=$(basename "${f}" .dom_pdb)
+    mv "${f}" "${D3}/pdbs/${b/_merizo_v2_/_dom_}.pdb"
+  done
+  find "${UNIFIED}" -maxdepth 1 -name "*_merizo_v2*" -exec mv -t "${D3}/merizo_files/" {} +
+fi
 echo "[Phase 3B] Total domain PDBs: $(ls -1 "${PROJECT_DIR}/results/phase3_domains/pdbs" | wc -l)"
 # Merizo reports bad arguments on stdout and exits 0, so check that it produced domains
 if [[ $(ls -1 "${D3}/pdbs" | wc -l) -eq 0 ]]; then
@@ -92,6 +97,12 @@ run_foldseek_suite () {
     local db_path="${FOLDSEEK_DB_DIR}/${db_name}_pad"
     if [[ ! -f "${db_path}.dbtype" ]]; then
       echo "[warn] Missing DB ${db_path}, skipping."
+      continue
+    fi
+    local out_tsv="${PROJECT_DIR}/results/phase4_foldseek/${prefix}_vs_${db_name}.tsv"
+    # easy-search writes the table only at the end, so an existing one is complete
+    if [[ -s "${out_tsv}" ]]; then
+      echo "  -> ${prefix} vs ${db_name} already done, skipping."
       continue
     fi
     echo "  -> Searching ${prefix} vs ${db_name}..."
