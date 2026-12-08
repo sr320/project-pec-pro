@@ -29,21 +29,23 @@ phases:
       backup 575198 finished the rest on 2026-12-06.
   - id: "3"
     title: LocalColabFold AF2 on priority ORFs
-    status: in_progress
+    status: done
     note: >-
       slurm/03_colabfold_priority.sbatch on 929 unique ORFs (the 678 priority set plus the 526
-      low-pLDDT ESMFold models), shortest first, using the public ColabFold MSA server. Job
-      575199 folded the first 452 (up to 169 aa) with 3 AF2 models each in 7.6 h; the remaining
-      477, including 33 over 1,200 aa, run with 1 model each (CF_NUM_MODELS=1) to save GPU
-      hours, as job 582852 with backup 582853. Set FOLD_ALL_UNMATCHED=1 for uniform AF2 across
-      all 2,988 unmatched ORFs.
+      low-pLDDT ESMFold models), using the public ColabFold MSA server. The first 454 (up to
+      169 aa) have 3 AF2 models each; the rest 1 model each (CF_NUM_MODELS=1). Jobs 575199,
+      582852 and 582853, finished 2026-12-08 01:40. 925 of 929 folded: the MSA server returned
+      errors for the four longest (WP_421588072.1, 1,307 aa; WP_421586463.1, 3,664 aa;
+      WP_421587251.1, 3,899 aa; WP_421587225.1, 3,908 aa), which have no structure yet.
   - id: "4"
     title: Merizo domains and Foldseek
-    status: not_started
+    status: in_progress
     note: >-
-      slurm/04_domains_and_foldseek.sbatch, queued as job 582854 behind phase 3, and runs the
-      phase 5 ranking at its end. Multi-domain proteins segmented with Merizo, then
-      GPU Foldseek over full-length and domain structures against all four databases.
+      slurm/04_domains_and_foldseek.sbatch, job 591621 started 2026-12-08 02:31 (backup 591723
+      resumes it). 3,578 structures; Merizo split them into 7,520 domains, then GPU Foldseek
+      searches full-length and domain structures against PDB, AFDB50, BFVD and CATH50, and
+      the job ends with the phase 5 ranking. Earlier tries failed on the Merizo container and
+      its arguments (582854, 591614).
   - id: "5"
     title: Virulence ranking
     status: not_started
