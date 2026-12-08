@@ -57,7 +57,7 @@ apptainer exec --nv \
   --bind "${PROJECT_DIR}:${PROJECT_DIR},${SCRATCH_DIR}:${SCRATCH_DIR}" \
   "${CONTAINER_DIR}/merizo.sif" \
   python3 /opt/merizo/predict.py \
-    -d cuda:0 \
+    -d cuda \
     -i "${UNIFIED}"/*.pdb \
     --save_domains \
     >> "${PROJECT_DIR}/results/phase3_domains/merizo_domains.tsv"
@@ -74,6 +74,12 @@ for f in "${UNIFIED}"/*_merizo_v2_*.dom_pdb; do
 done
 find "${UNIFIED}" -maxdepth 1 -name "*_merizo_v2*" -exec mv -t "${D3}/merizo_files/" {} +
 echo "[Phase 3B] Total domain PDBs: $(ls -1 "${PROJECT_DIR}/results/phase3_domains/pdbs" | wc -l)"
+# Merizo reports bad arguments on stdout and exits 0, so check that it produced domains
+if [[ $(ls -1 "${D3}/pdbs" | wc -l) -eq 0 ]]; then
+  echo "[Phase 3B] Merizo produced no domains:" >&2
+  tail -n 3 "${D3}/merizo_domains.tsv" >&2
+  exit 1
+fi
 
 echo "[Phase 4] Running GPU-accelerated Foldseek searches..."
 FMT="query,target,fident,alnlen,evalue,bits,alntmscore,qtmscore,ttmscore,lddt,prob,qcov,tcov,qlen,tlen,theader"
