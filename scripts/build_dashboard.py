@@ -268,10 +268,11 @@ def build_downstream(gannet_base):
         for db in ("pdb", "afdb50", "bfvd", "cath50"):
             rel = f"results/phase4_foldseek/{unit}_vs_{db}.tsv"
             text, where = find_output(rel, gannet_base)
-            rows = tsv_rows(text)
+            # foldseek --format-output tables have no header row; column 1 is the query
+            rows = [line.split("\t", 1)[0] for line in (text or "").splitlines() if line.strip()]
             if rows:
                 searches.append({"unit": unit, "db": db, "hits": len(rows),
-                                 "queries": len({r["query"] for r in rows}), "where": where})
+                                 "queries": len(set(rows)), "where": where})
     if searches:
         out["foldseek"] = {"searches": searches,
                            "hits": sum(s["hits"] for s in searches),
