@@ -1,0 +1,18 @@
+{
+  "fhcf3_accession": "GCF_049194845.1",
+  "reference_proteome": "UP000269041",
+  "total_fhcf3_orfs": 3582,
+  "total_caim594_orfs": 3823,
+  "exact_100pct_caim594_afdb_matches": 594,
+  "non_exact_orfs_needing_mmseqs_or_folding": 2988,
+  "unmatched_le1200_for_esmfold": 2956,
+  "hypothetical_total": 506,
+  "hypothetical_not_exact_caim594": 441,
+  "giant_orfs_gt1200_aa": 33,
+  "max_orf_length_aa": 3908,
+  "t6ss_core_genes": 39,
+  "t6ss_neighborhood_orfs": 159,
+  "t6ss_neighborhood_hypothetical": 25,
+  "toxin_keyword_orfs": 89,
+  "priority_colabfold_set": 678
+}
